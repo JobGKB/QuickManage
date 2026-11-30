@@ -63,7 +63,7 @@ return [
         // fme-gkb.fmecloud.com
 
         // PBA FMUTA6 indexatie API (separate FME Cloud host + token), proxied by PBA_IWController
-        'pba_indexatie_url' => env('FME_PBA_INDEXATIE_URL', 'https://fme.gkb.fmecloud.com/api/IndexatieGrondbank/indexaties'),
+        'pba_indexatie_url' => env('FME_PBA_INDEXATIE_URL', 'https://fme.gkbgroep.nl/api/IndexatieGrondbank/indexaties'),
         'pba_token'         => env('FME_PBA_TOKEN'),
         'pba_download_url'   => env('FME_PBA_DOWNLOAD_URL', 'https://fme.gkbgroep.nl/fmedatastreaming/Administratie/PBA_FMUTA6_DonwloadIndexatieBestand.fmw'),
         'pba_download_token' => env('FME_PBA_DOWNLOAD_TOKEN'),
