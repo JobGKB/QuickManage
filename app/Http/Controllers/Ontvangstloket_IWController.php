@@ -19,7 +19,7 @@ class Ontvangstloket_IWController extends Controller
 
     public function index()
     {
-        return view('ontvangstloket_iw.index', [
+        return view('custom_apps.ontvangstloket_iw.index', [
             'data' => $this->settings(),
         ]);
     }

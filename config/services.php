@@ -39,6 +39,7 @@ return [
     'client_id'     => env('ARCGIS_CLIENT_ID'),
     'client_secret' => env('ARCGIS_CLIENT_SECRET'),
     'redirect_uri'  => env('ARCGIS_REDIRECT_URI'),
+    'quicksqan_experience_id' => env('ARCGIS_QUICKSQAN_EXPERIENCE_ID', '38fe68b603b8447290643be6989c912d'),
 ],
 
     // Microsoft Entra ID (Azure AD) SSO

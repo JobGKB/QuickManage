@@ -29,7 +29,7 @@ class FmeAppRunningCustomWorkspace extends Controller
 
     public function index()
     {
-        return view('fme_running_custom_workspace.index');
+        return view('custom_apps.fme_running_custom_workspace.index');
     }
 
     /**

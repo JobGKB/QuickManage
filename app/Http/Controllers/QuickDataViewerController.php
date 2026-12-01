@@ -12,7 +12,7 @@ class QuickDataViewerController extends Controller
 
  public function index()
     { 
-        return view('quickdataviewer.index');
+        return view('custom_apps.quickdataviewer.index');
     }
 
  /**

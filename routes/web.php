@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\FmeAppRunningCustomWorkspace;
+use App\Http\Controllers\QuicksqanController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LogoutAGOLController;
 /*
@@ -149,6 +150,8 @@ Route::middleware(['track.visit', 'azure.required'])->group(function () {
 
     Route::get('/PBA-FMUTA6-VerwerkWeekIndexatie', [App\Http\Controllers\PBA_IWController::class, 'index']);
     Route::get('/Ontvangstloket-IW', [App\Http\Controllers\Ontvangstloket_IWController::class, 'index']);
+    Route::get('/exporteerquicksqan', [App\Http\Controllers\QuicksqanController::class, 'index'])->name('quicksqan.export');
+    Route::redirect('/ExporteerQuicksqan', '/exporteerquicksqan', 301);
 
     Route::get('/FmeRunDynamicURL', [App\Http\Controllers\FmeAppRunningCustomWorkspace::class, 'index']);
 });

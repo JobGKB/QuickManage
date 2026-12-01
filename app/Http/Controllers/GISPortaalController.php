@@ -62,7 +62,7 @@ class GISPortaalController extends Controller
         $groups = $this->getUserGroups($token);
 
         //redirect
-        return view('gisportaal.index', [
+        return view('custom_apps.gisportaal.index', [
             'client_id' => $client_id,
             'data' => $data,
             'groups' => $groups,

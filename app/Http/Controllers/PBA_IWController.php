@@ -9,7 +9,7 @@ class PBA_IWController extends Controller
 {
     public function index()
     {
-        return view('pba_fmuta6_indexatie_tarieven_beheren.index');
+        return view('custom_apps.pba_fmuta6_indexatie_tarieven_beheren.index');
     }
 
     /**
@@ -37,11 +37,16 @@ class PBA_IWController extends Controller
         $token = (string) config('services.fme.pba_download_token');
         abort_if($token === '', 500, 'FME_PBA_DOWNLOAD_TOKEN is niet geconfigureerd.');
 
+    
+
         $response = Http::timeout(120)->get((string) config('services.fme.pba_download_url'), [
             'DestDataset_FILECOPY' => 'c:\\temp',
             'token'                => $token,
         ]);
 
+        
+
+        // dd($response);
         abort_unless($response->successful(), 502, 'Downloaden van het indexatiebestand is mislukt.');
 
         return response($response->body(), 200, array_filter([
