@@ -162,5 +162,7 @@
   </div>
   <div class="help-body" id="helpBody"><p>Handleiding laden…</p></div>
 </dialog>
+<script src="/js/visitor-heartbeat.js"></script> 
 </body>
+
 </html>
