@@ -32,11 +32,12 @@ class AnalyticsController extends Controller
         $weekEnd = now()->endOfWeek(Carbon::SUNDAY);
 
         // Views per app / tracked page for the current week (Monday–Sunday), most viewed first.
+        // App rows are grouped by app_id only: their `page` holds the app name at view time, which may differ per row.
         $weeklyAppViews = AnalyticReport::with('app:id,name')
-            ->selectRaw('app_id, page, SUM(views) as views')
+            ->selectRaw('app_id, CASE WHEN app_id IS NULL THEN page END as page, SUM(views) as views')
             ->whereBetween('date', [$weekStart->toDateString(), $weekEnd->toDateString()])
             ->where(fn ($query) => $query->whereNotNull('app_id')->orWhereNotNull('page'))
-            ->groupBy('app_id', 'page')
+            ->groupByRaw('app_id, CASE WHEN app_id IS NULL THEN page END')
             ->orderByDesc('views')
             ->get();
 

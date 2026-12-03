@@ -72,7 +72,7 @@ class TrackPageVisit
     /**
      * Log one analytic_reports row (views = 1) for a page view of an app or a tracked page.
      *
-     * apps/view/{unique} is stored by app_id. Pages that are not in the apps table
+     * apps/view/{unique} is stored by app_id, with the app name (at view time) in `page`. Pages that are not in the apps table
      * (AnalyticReport::TRACKED_PAGES) are stored by their route path in `page`, with app_id NULL.
      * The heartbeat and FME proxy XHR calls in the same route group are not page views.
      */
@@ -84,13 +84,15 @@ class TrackPageVisit
 
         try {
             if ($request->routeIs('apps.view')) {
-                $appId = App::where('hash_id', $request->route('unique'))->value('id');
+                $app = App::where('hash_id', $request->route('unique'))->first(['id', 'name']);
 
-                if ($appId !== null) {
+                if ($app !== null) {
                     AnalyticReport::create([
-                        'date'   => now()->toDateString(),
-                        'app_id' => $appId,
-                        'views'  => 1,
+                        'date'        => now()->toDateString(),
+                        'app_id'      => $app->id,
+                        'page'        => $app->name !== null ? mb_substr($app->name, 0, 255) : null,
+                        'views'       => 1,
+                        'visitorName' => $this->resolveVisitorName($request),
                     ]);
                 }
 
@@ -101,9 +103,10 @@ class TrackPageVisit
 
             if (array_key_exists($page, AnalyticReport::TRACKED_PAGES)) {
                 AnalyticReport::create([
-                    'date'  => now()->toDateString(),
-                    'page'  => $page,
-                    'views' => 1,
+                    'date'        => now()->toDateString(),
+                    'page'        => $page,
+                    'views'       => 1,
+                    'visitorName' => $this->resolveVisitorName($request),
                 ]);
             }
         } catch (\Throwable $e) {

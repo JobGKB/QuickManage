@@ -24,6 +24,7 @@ class AnalyticReport extends Model
         'app_id',
         'page',
         'views',
+        'visitorName',
     ];
 
     protected $casts = [

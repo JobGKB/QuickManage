@@ -487,7 +487,7 @@ No authentication and no clean-up of old ZIPs (see §15). [ProfielplaatjeControl
 | `folders` | [Folder](../app/Models/Folder.php) | `uniqid` (UUID) | `folder_name` |
 | `templates` | [Template](../app/Models/Template.php) | `id` | `name (unique), background_color, dummy_image, header_logo, footer_image` |
 | `user_analytics` | [userAnalytics](../app/Models/userAnalytics.php) | — | `visitor_id (unique), visitorName, page_url, last_seen_at (indexed), active` |
-| `analytic_reports` | [AnalyticReport](../app/Models/AnalyticReport.php) | — | `date, app_id (FK → apps), page, views` — one row per page view, written by `track.visit`: `app_id` for `/apps/view/{hash_id}`, `page` (route path, `app_id` NULL) for `AnalyticReport::TRACKED_PAGES` |
+| `analytic_reports` | [AnalyticReport](../app/Models/AnalyticReport.php) | — | `date, app_id (FK → apps), page, views, visitorName` — one row per page view, written by `track.visit`: `app_id` (+ app name at view time in `page`) for `/apps/view/{hash_id}`, `page` (route path, `app_id` NULL) for `AnalyticReport::TRACKED_PAGES`; `visitorName` from QuickManage user or SSO session (NULL when unknown) |
 | `sessions`, `cache`, `jobs`, … | — | — | Laravel stock (database drivers) |
 
 Relations: `App → template(), folder(), app_category()`; `CustomApp → custom_app_category()`;
