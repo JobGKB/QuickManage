@@ -147,5 +147,42 @@ class CustomAppsController extends Controller
         return back()->with('success','App verwijderd!');
     }
 
+    public function ShowLegplan_kunstgras()
+    {
+       
+
+        return view('custom_apps.legplan_kunstgras.index', [
+             
+        ]);
+    }
+
+    public function Legplan_kunstgrasFile(string $path)
+    {
+        // Explicit types: content sniffing would serve js/css as text/plain, which browsers refuse for modules and stylesheets.
+        $types = [
+            'css' => 'text/css; charset=utf-8',
+            'js' => 'text/javascript; charset=utf-8',
+            'md' => 'text/markdown; charset=utf-8',
+            'svg' => 'image/svg+xml',
+            'png' => 'image/png',
+            'woff2' => 'font/woff2',
+        ];
+
+        $root = realpath(resource_path('claude_apps/Legplan_kunstgras_app'));
+        $file = realpath($root . DIRECTORY_SEPARATOR . $path);
+        $relative = $file !== false && $root !== false ? str_replace('\\', '/', substr($file, strlen($root) + 1)) : '';
+        $extension = strtolower(pathinfo($relative, PATHINFO_EXTENSION));
+
+        abort_if(
+            $root === false || $file === false || !is_file($file)
+                || !str_starts_with($file, $root . DIRECTORY_SEPARATOR)
+                || !preg_match('#^(css|js|libs|assets|docs)/#', $relative)
+                || !isset($types[$extension]),
+            404
+        );
+
+        return response()->file($file, ['Content-Type' => $types[$extension]]);
+    }
+
 
 }

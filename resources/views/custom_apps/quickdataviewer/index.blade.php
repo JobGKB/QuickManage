@@ -51,6 +51,7 @@
                 </div>
                 <div class="row">
                   <div class="offset-lg-1 col-lg-10 text-center">
+                    
                     <br/> 
                       <h3>GIS Viewer</h3>
                     <br/>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CustomAppsController;
 use App\Http\Controllers\FmeAppRunningCustomWorkspace;
 use App\Http\Controllers\QuicksqanController;
 use Illuminate\Support\Facades\Route;
@@ -154,6 +155,7 @@ Route::middleware(['track.visit', 'azure.required'])->group(function () {
     Route::redirect('/ExporteerQuicksqan', '/exporteerquicksqan', 301);
 
     Route::get('/FmeRunDynamicURL', [App\Http\Controllers\FmeAppRunningCustomWorkspace::class, 'index']);
+    Route::get('/LegplanKunstgras', [App\Http\Controllers\CustomAppsController::class, 'ShowLegplan_kunstgras']);
 });
 
 // Server-side FME proxies for the PBA, Ontvangstloket and FmeRunDynamicURL pages (FME tokens stay off the client).
@@ -169,6 +171,13 @@ Route::middleware(['azure.required'])->group(function () {
 
     Route::get('/FmeRunDynamicURL/api/services', [App\Http\Controllers\FmeAppRunningCustomWorkspace::class, 'services']);
     Route::post('/FmeRunDynamicURL/api/run', [App\Http\Controllers\FmeAppRunningCustomWorkspace::class, 'run']);
+});
+
+// Static files (css/js/libs/assets/docs) of the Legplan kunstgras app, served from resources/claude_apps/Legplan_kunstgras_app.
+Route::middleware(['azure.required'])->group(function () {
+    Route::get('/LegplanKunstgras/{path}', [App\Http\Controllers\CustomAppsController::class, 'Legplan_kunstgrasFile'])
+        ->where('path', '(css|js|libs|assets|docs)/.+')
+        ->name('legplan_kunstgras.file');
 });
 
  

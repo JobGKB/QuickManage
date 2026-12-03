@@ -1,0 +1,33 @@
+/* Design tokens (house style). Change colours here only.
+   --brand : primary GKb green (buttons, selection)
+   --logo  : logo green
+   --mark  : accent for drawn outlines / warnings (orange)
+   --field : background of the drawing area
+   Dark mode follows the OS, unless <html data-theme="light|dark"> forces a theme. */
+:root {
+  --brand: #347427; --logo: #347427;
+  --paper: #E6EAE3; --panel: #F8F9F5; --ink: #17221C; --muted: #56625B; --line: #CBD2C8;
+  --mark: #D9822B; --field: #D5DBD1; --danger: #B3402E; --btn: #FFFFFF; --btn-ink: #17221C; --sel: #E9F2EA;
+
+  /* layout */
+  --left-w: 250px;
+  --right-w: 320px;
+
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --brand: #347427; --paper: #111714; --panel: #2c2c2c; --ink: #E3EAE5; --muted: #98A69E; --line: #2E3A33;
+    --mark: #F0AE57; --field: #0C110E; --danger: #E0715C; --btn: #212B26; --btn-ink: #E3EAE5; --sel: #1F2D25;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --brand: #347427; --paper: #111714; --panel: #2c2c2c; --ink: #E3EAE5; --muted: #98A69E; --line: #2E3A33;
+  --mark: #F0AE57; --field: #0C110E; --danger: #E0715C; --btn: #212B26; --btn-ink: #E3EAE5; --sel: #1F2D25;
+  color-scheme: dark;
+}
