@@ -16,6 +16,7 @@ class AnalyticReport extends Model
         'PBA-FMUTA6-VerwerkWeekIndexatie' => 'PBA - Verwerk week indexatie',
         'Ontvangstloket-IW'               => 'Ontvangstloket IW',
         'FmeRunDynamicURL'                => 'FME Run Dynamic URL',
+        'LegplanKunstgras'                => 'Legplan Kunstgras',
     ];
 
     protected $fillable = [
