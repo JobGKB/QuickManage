@@ -57,12 +57,12 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/manage/custom-apps/delete/{unique}', [App\Http\Controllers\CustomAppsController::class, 'destroy']);        
 
     // Manage App Gallery routes
-    Route::get('/manage/app-gallery', [App\Http\Controllers\AppGalleryController::class, 'index']);                             
-    Route::get('/manage/app-gallery/category/create', [App\Http\Controllers\AppGalleryController::class, 'createCat']);         
-    Route::post('/manage/app-gallery/category/store', [App\Http\Controllers\AppGalleryController::class, 'storeCat']);          
-    Route::get('/manage/app-gallery/category/{unique}', [App\Http\Controllers\AppGalleryController::class, 'showCat']);         
-    Route::get('/manage/app-gallery/category/edit/{unique}', [App\Http\Controllers\AppGalleryController::class, 'editCat']);           
-    Route::patch('/manage/app-gallery/category/update/{unique}', [App\Http\Controllers\AppGalleryController::class, 'updateCat']);
+    Route::get('/manage/app-gallery', [App\Http\Controllers\AppGalleryController::class, 'index']);                                     
+    Route::get('/manage/app-gallery/category/create', [App\Http\Controllers\AppGalleryController::class, 'createCat']);                 
+    Route::post('/manage/app-gallery/category/store', [App\Http\Controllers\AppGalleryController::class, 'storeCat']);                  
+    Route::get('/manage/app-gallery/category/{unique}', [App\Http\Controllers\AppGalleryController::class, 'showCat']);                 
+    Route::get('/manage/app-gallery/category/edit/{unique}', [App\Http\Controllers\AppGalleryController::class, 'editCat']);                   
+    Route::patch('/manage/app-gallery/category/update/{unique}', [App\Http\Controllers\AppGalleryController::class, 'updateCat']);      
     Route::post('/manage/app-gallery/category/update-apps/{unique}', [App\Http\Controllers\AppsController::class, 'updateCategoryApps']);
     Route::post('/manage/app-gallery/category/update-custom-apps/{unique}', [App\Http\Controllers\CustomAppsController::class, 'updateCategoryCustomApps']);
     Route::delete('/manage/app-gallery/category/delete/{unique}', [App\Http\Controllers\AppGalleryController::class, 'destroyCat']);
@@ -156,8 +156,9 @@ Route::middleware(['track.visit', 'azure.required'])->group(function () {
 
     Route::get('/FmeRunDynamicURL', [App\Http\Controllers\FmeAppRunningCustomWorkspace::class, 'index']);
     Route::get('/LegplanKunstgras', [App\Http\Controllers\CustomAppsController::class, 'ShowLegplan_kunstgras']);
+    
 });
-
+Route::get('/DCMR-Kaart', [App\Http\Controllers\CustomAppsController::class, 'ShowDCMR_kaart']);
 // Server-side FME proxies for the PBA, Ontvangstloket and FmeRunDynamicURL pages (FME tokens stay off the client).
 // Same access as the pages above, but without track.visit so API calls don't count as page visits.
 Route::middleware(['azure.required'])->group(function () {

@@ -184,5 +184,11 @@ class CustomAppsController extends Controller
         return response()->file($file, ['Content-Type' => $types[$extension]]);
     }
 
+    public function ShowDCMR_kaart()
+    {
+        return view('custom_apps.DCMR_kaart.index', [
+        ]);
+    }
+
 
 }
