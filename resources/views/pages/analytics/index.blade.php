@@ -75,10 +75,10 @@
 
                             <div class="col-lg-3">                               
                                 <div class="an-sub-container">
-                                    <p>Templates</p>
+                                    <p>Unieke gebruikers deze maand</p>
 
                                     <div class="an-sub-container-data">
-                                        <div>{{ $totaal_Templates }}</div>
+                                        <div>{{ $unique_Users_This_Month }}</div>
                                     </div>
                                 </div>
                             </div>

@@ -27,6 +27,12 @@ class AnalyticsController extends Controller
         $totaal_Categories = $categories->count();
         $totaal_Templates = Template::all()->count();
 
+        // One user_analytics row per visitor (cookie) whose last_seen_at only moves forward, so anyone seen this month is in here.
+        // Counted by name where known, so one person on several devices/browsers counts once.
+        $unique_Users_This_Month = (int) userAnalytics::where('last_seen_at', '>=', now()->startOfMonth())
+            ->selectRaw('COUNT(DISTINCT COALESCE(visitorName, visitor_id)) as aggregate')
+            ->value('aggregate');
+
 
         // dd($request);
         return view('pages.analytics.index', [
@@ -39,6 +45,7 @@ class AnalyticsController extends Controller
             'categories' => $categories,
             'customApps' => $customApps,
             'totaal_Templates' => $totaal_Templates,
+            'unique_Users_This_Month' => $unique_Users_This_Month,
             'weeklyAppViews' => $this->weeklyAppViews(0),
 
             ]);
