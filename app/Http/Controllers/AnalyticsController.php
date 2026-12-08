@@ -79,6 +79,7 @@ class AnalyticsController extends Controller
             'end'    => $weekEnd->format('d-m-Y'),
             'labels' => $reports->map(fn ($report) => $report->label)->values(),
             'views'  => $reports->map(fn ($report) => (int) $report->views)->values(),
+            'total'  => (int) $reports->sum('views'),
         ];
     }
 

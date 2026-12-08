@@ -1358,6 +1358,16 @@ body {
 .body-container .analytics-container .an-live-app-container .an-week-nav p {
   margin: 0;
 }
+.body-container .analytics-container .an-live-app-container .an-week-nav .an-week-total {
+  margin-left: auto;
+  font-size: 16px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.body-container .analytics-container .an-live-app-container .an-week-nav .an-week-total .an-live-app-count {
+  font-weight: 600;
+  color: #439034;
+}
 .body-container .analytics-container .an-live-app-container .an-week-btn {
   width: 36px;
   height: 36px;

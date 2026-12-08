@@ -107,6 +107,7 @@
                                         <button type="button" class="an-week-btn" id="weekly-app-views-next" aria-label="Volgende week" disabled>
                                             <i class="fa-solid fa-chevron-right"></i>
                                         </button>
+                                        <span class="an-week-total">Totaal: <span class="an-live-app-count" id="weekly-app-views-total">{{ $weeklyAppViews['total'] }}</span> views</span>
                                     </div>
 
                                     <div class="an-sub-live-app-container an-chart-container">
@@ -241,6 +242,7 @@
         var canvas = document.getElementById('weekly-app-views-chart');
         var titleEl = document.getElementById('weekly-app-views-title');
         var rangeEl = document.getElementById('weekly-app-views-range');
+        var totalEl = document.getElementById('weekly-app-views-total');
         var emptyEl = document.getElementById('weekly-app-views-empty');
         var prevBtn = document.getElementById('weekly-app-views-prev');
         var nextBtn = document.getElementById('weekly-app-views-next');
@@ -290,6 +292,7 @@
             displayedWeek = requestedWeek = data.week;
             titleEl.textContent = weekTitle(data.week);
             rangeEl.textContent = data.start + ' t/m ' + data.end;
+            totalEl.textContent = data.total;
             emptyEl.hidden = data.views.length > 0;
             nextBtn.disabled = data.week >= 0;
 
