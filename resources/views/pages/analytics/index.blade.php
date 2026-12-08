@@ -97,20 +97,23 @@
                             </div>
                             <div class="col-lg-6">
                                 <div class="an-live-app-container">
-                                    <h5>Views per app deze week</h5>
-                                    <p class="an-live-app-visitors">{{ $weekStart->format('d-m-Y') }} t/m {{ $weekEnd->format('d-m-Y') }}</p>
+                                    <h5>Views per app <span id="weekly-app-views-title">deze week</span></h5>
 
-                                    <div class="an-sub-live-app-container">
-                                        @forelse ($weeklyAppViews as $report)
-                                            <div class="an-live-app-item">
-                                                <div class="an-live-app-header">
-                                                    <span class="an-live-app-name">{{ $report->label }}</span>
-                                                    <span class="an-live-app-count">{{ (int) $report->views }}</span>
-                                                </div>
-                                            </div>
-                                        @empty
-                                            <p class="an-live-app-empty">Deze week nog geen views...</p>
-                                        @endforelse
+                                    <div class="an-week-nav">
+                                        <button type="button" class="an-week-btn" id="weekly-app-views-prev" aria-label="Vorige week">
+                                            <i class="fa-solid fa-chevron-left"></i>
+                                        </button>
+                                        <p class="an-live-app-visitors" id="weekly-app-views-range" aria-live="polite">{{ $weeklyAppViews['start'] }} t/m {{ $weeklyAppViews['end'] }}</p>
+                                        <button type="button" class="an-week-btn" id="weekly-app-views-next" aria-label="Volgende week" disabled>
+                                            <i class="fa-solid fa-chevron-right"></i>
+                                        </button>
+                                    </div>
+
+                                    <div class="an-sub-live-app-container an-chart-container">
+                                        <p class="an-live-app-empty" id="weekly-app-views-empty" @if (count($weeklyAppViews['views'])) hidden @endif>Geen views in deze week...</p>
+                                        <div class="an-chart-wrapper">
+                                            <canvas id="weekly-app-views-chart" aria-label="Views per app" role="img"></canvas>
+                                        </div>
                                     </div>
 
                                 </div>
@@ -222,6 +225,117 @@
 
         refresh();
         setInterval(refresh, 3000);
+    })();
+    </script>
+
+    {{--
+        Pinned version with SRI. layouts/app loads the ArcGIS SDK, which brings an AMD loader (a global "define").
+        Chart.js would register itself there instead of creating window.Chart, so "define" is hidden while it loads.
+    --}}
+    <script>window.__analyticsAmdDefine = window.define; window.define = undefined;</script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha384-15+MaZPOQzB6LgzespevqKOM2SRE6r5627BhWsFOtm0OQQS0adbw35Gsmt3mxPVE" crossorigin="anonymous"></script>
+    <script>window.define = window.__analyticsAmdDefine; delete window.__analyticsAmdDefine;</script>
+
+    <script>
+    (function () {
+        var canvas = document.getElementById('weekly-app-views-chart');
+        var titleEl = document.getElementById('weekly-app-views-title');
+        var rangeEl = document.getElementById('weekly-app-views-range');
+        var emptyEl = document.getElementById('weekly-app-views-empty');
+        var prevBtn = document.getElementById('weekly-app-views-prev');
+        var nextBtn = document.getElementById('weekly-app-views-next');
+
+        if (!canvas || !window.Chart) {
+            return;
+        }
+
+        var displayedWeek = 0;
+        var requestedWeek = 0;
+        var latestRequest = 0;
+
+        var chart = new Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Views',
+                    data: [],
+                    backgroundColor: '#439034',
+                    borderRadius: 4,
+                    maxBarThickness: 60
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { ticks: { autoSkip: false } },
+                    y: { beginAtZero: true, ticks: { precision: 0 } }
+                }
+            }
+        });
+
+        function weekTitle(week) {
+            if (week === 0) {
+                return 'deze week';
+            }
+
+            return week === -1 ? 'vorige week' : (-week) + ' weken geleden';
+        }
+
+        function render(data) {
+            displayedWeek = requestedWeek = data.week;
+            titleEl.textContent = weekTitle(data.week);
+            rangeEl.textContent = data.start + ' t/m ' + data.end;
+            emptyEl.hidden = data.views.length > 0;
+            nextBtn.disabled = data.week >= 0;
+
+            chart.data.labels = data.labels;
+            chart.data.datasets[0].data = data.views;
+            chart.update();
+        }
+
+        function loadWeek(week) {
+            var request = ++latestRequest;
+            requestedWeek = week;
+            nextBtn.disabled = week >= 0;
+
+            fetch('/manage/analytics/weekly-app-views?week=' + week, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('HTTP ' + response.status);
+                    }
+
+                    return response.json();
+                })
+                .then(function (data) {
+                    // Ignore responses of weeks the user has already clicked past.
+                    if (request === latestRequest) {
+                        render(data);
+                    }
+                })
+                .catch(function () {
+                    if (request === latestRequest) {
+                        requestedWeek = displayedWeek;
+                        nextBtn.disabled = displayedWeek >= 0;
+                    }
+                });
+        }
+
+        prevBtn.addEventListener('click', function () {
+            loadWeek(requestedWeek - 1);
+        });
+
+        nextBtn.addEventListener('click', function () {
+            if (requestedWeek < 0) {
+                loadWeek(requestedWeek + 1);
+            }
+        });
+
+        render(@json($weeklyAppViews));
     })();
     </script>
 @endsection

@@ -89,6 +89,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/manage/analytics', [App\Http\Controllers\AnalyticsController::class, 'index']);
     Route::get('/manage/analytics/live-visitors', [App\Http\Controllers\AnalyticsController::class, 'liveVisitors']);
     Route::get('/manage/analytics/live-apps', [App\Http\Controllers\AnalyticsController::class, 'liveApps']);
+    Route::get('/manage/analytics/weekly-app-views', [App\Http\Controllers\AnalyticsController::class, 'weeklyAppViewsJson']);
     Route::get('/manage/accounts', [App\Http\Controllers\AccountController::class, 'index']);
     Route::get('/manage/settings', [App\Http\Controllers\SettingsController::class, 'index']);
     Route::patch('/manage/settings/update', [App\Http\Controllers\SettingsController::class, 'update']);

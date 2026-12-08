@@ -1350,6 +1350,35 @@ body {
   border: 2px solid #439034;
   flex-direction: column;
 }
+.body-container .analytics-container .an-live-app-container .an-week-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.body-container .analytics-container .an-live-app-container .an-week-nav p {
+  margin: 0;
+}
+.body-container .analytics-container .an-live-app-container .an-week-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 16px;
+  color: #439034;
+  background-color: #fff;
+  border: 2px solid #439034;
+  border-radius: 5px;
+}
+.body-container .analytics-container .an-live-app-container .an-week-btn:hover:not(:disabled) {
+  color: #fff;
+  background-color: #439034;
+}
+.body-container .analytics-container .an-live-app-container .an-week-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 .body-container .analytics-container .an-live-app-container .an-sub-live-app-container {
   display: flex;
   flex-direction: column;
@@ -1357,6 +1386,15 @@ body {
   margin-top: 10px;
   font-size: 16px;
   font-weight: 400;
+}
+.body-container .analytics-container .an-live-app-container .an-sub-live-app-container.an-chart-container {
+  flex: 1;
+  min-height: 0;
+}
+.body-container .analytics-container .an-live-app-container .an-sub-live-app-container .an-chart-wrapper {
+  position: relative;
+  flex: 1;
+  min-height: 0;
 }
 .body-container .analytics-container .an-live-app-container .an-sub-live-app-container .an-live-app-empty {
   margin: 0;

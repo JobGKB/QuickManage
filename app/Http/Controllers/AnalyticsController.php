@@ -28,21 +28,6 @@ class AnalyticsController extends Controller
         $totaal_Templates = Template::all()->count();
 
 
-        $weekStart = now()->startOfWeek(Carbon::MONDAY);
-        $weekEnd = now()->endOfWeek(Carbon::SUNDAY);
-
-        // Views per app / tracked page for the current week (Monday–Sunday), most viewed first.
-        // App rows are grouped by app_id only: their `page` holds the app name at view time, which may differ per row.
-        $weeklyAppViews = AnalyticReport::with('app:id,name')
-            ->selectRaw('app_id, CASE WHEN app_id IS NULL THEN page END as page, SUM(views) as views')
-            ->whereBetween('date', [$weekStart->toDateString(), $weekEnd->toDateString()])
-            ->where(fn ($query) => $query->whereNotNull('app_id')->orWhereNotNull('page'))
-            ->groupByRaw('app_id, CASE WHEN app_id IS NULL THEN page END')
-            ->orderByDesc('views')
-            ->get();
-
-
-
         // dd($request);
         return view('pages.analytics.index', [
         
@@ -54,11 +39,47 @@ class AnalyticsController extends Controller
             'categories' => $categories,
             'customApps' => $customApps,
             'totaal_Templates' => $totaal_Templates,
-            'weeklyAppViews' => $weeklyAppViews,
-            'weekStart' => $weekStart,
-            'weekEnd' => $weekEnd,
+            'weeklyAppViews' => $this->weeklyAppViews(0),
 
             ]);
+    }
+
+    /**
+     * Views per app for a week, as JSON for the chart. `week` is the offset from the current week (0 = this week, -1 = last week).
+     */
+    public function weeklyAppViewsJson(Request $request)
+    {
+        $validated = $request->validate([
+            'week' => ['nullable', 'integer', 'max:0', 'min:-520'],
+        ]);
+
+        return response()->json($this->weeklyAppViews((int) ($validated['week'] ?? 0)));
+    }
+
+    /**
+     * Views per app / tracked page for one week (Monday–Sunday), most viewed first.
+     */
+    private function weeklyAppViews(int $weekOffset): array
+    {
+        $weekStart = now()->startOfWeek(Carbon::MONDAY)->addWeeks($weekOffset);
+        $weekEnd = $weekStart->copy()->endOfWeek(Carbon::SUNDAY);
+
+        // App rows are grouped by app_id only: their `page` holds the app name at view time, which may differ per row.
+        $reports = AnalyticReport::with('app:id,name')
+            ->selectRaw('app_id, CASE WHEN app_id IS NULL THEN page END as page, SUM(views) as views')
+            ->whereBetween('date', [$weekStart->toDateString(), $weekEnd->toDateString()])
+            ->where(fn ($query) => $query->whereNotNull('app_id')->orWhereNotNull('page'))
+            ->groupByRaw('app_id, CASE WHEN app_id IS NULL THEN page END')
+            ->orderByDesc('views')
+            ->get();
+
+        return [
+            'week'   => $weekOffset,
+            'start'  => $weekStart->format('d-m-Y'),
+            'end'    => $weekEnd->format('d-m-Y'),
+            'labels' => $reports->map(fn ($report) => $report->label)->values(),
+            'views'  => $reports->map(fn ($report) => (int) $report->views)->values(),
+        ];
     }
 
 
