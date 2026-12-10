@@ -42,6 +42,15 @@ return [
     'quicksqan_experience_id' => env('ARCGIS_QUICKSQAN_EXPERIENCE_ID', '38fe68b603b8447290643be6989c912d'),
 ],
 
+    // ArcGIS Online app account used server-side to sign in to the GKB Bodemkwaliteitskaart experience
+    // (the password never reaches the browser, only a short-lived referer-bound token does).
+    'agol_bodem_experience' => [
+        'portal'        => env('AGOL_BODEM_EXPERIENCE_PORTAL', 'https://gkb.maps.arcgis.com'),
+        'username'      => env('AGOL_BODEM_EXPERIENCE_USER'),
+        'password'      => env('AGOL_BODEM_EXPERIENCE_PASS'),
+        'token_minutes' => (int) env('AGOL_BODEM_EXPERIENCE_TOKEN_MINUTES', 480),
+    ],
+
     // Microsoft Entra ID (Azure AD) SSO
     'azure' => [
         'client_id'     => env('AZURE_CLIENT_ID'),

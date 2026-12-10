@@ -112,7 +112,7 @@
                                 <label for="excelFile_req" id="fileLabel">{{ $field["label"] }}*</label>
                                 <label id="excelFile_label" for="excelFile_req" class="btn btn-upload mb-3 file-btn text-center w-100">Selecteer hier uw bestand</label>
                                 <input type="file" id="excelFile_req" name="excelFile requiredInputFile"
-                                      accept=".csv,.xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                                      accept=".csv,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                                       class="position-absolute invisible"
                                       onchange="document.getElementById('excelFile_label').textContent = this.files[0] ? this.files[0].name : 'Selecteer hier uw bestand'; document.getElementById('sourceFileName').value = this.files[0] ? this.files[0].name : '';">
                               @endif

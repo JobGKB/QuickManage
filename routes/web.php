@@ -174,6 +174,9 @@ Route::middleware(['azure.required'])->group(function () {
 
     Route::get('/FmeRunDynamicURL/api/services', [App\Http\Controllers\FmeAppRunningCustomWorkspace::class, 'services']);
     Route::post('/FmeRunDynamicURL/api/run', [App\Http\Controllers\FmeAppRunningCustomWorkspace::class, 'run']);
+
+    // Renews the ArcGIS token of the app account for the open Bodemkwaliteitskaart page.
+    Route::get('/GKB-Bodemkwaliteitskaart/api/token', [App\Http\Controllers\CustomAppsController::class, 'GKB_BodemkwaliteitskaartToken']);
 });
 
 // Static files (css/js/libs/assets/docs) of the Legplan kunstgras app, served from resources/claude_apps/Legplan_kunstgras_app.

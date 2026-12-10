@@ -6,6 +6,7 @@ use App\Models\CustomApp;
 use Illuminate\Support\Str;
  
 use App\Models\AppCategorie;
+use App\Services\AgolAppTokenService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 
@@ -190,9 +191,23 @@ class CustomAppsController extends Controller
         ]);
     }
 
-    public function ShowGKB_Bodemkwaliteitskaart()
+    public function ShowGKB_Bodemkwaliteitskaart(Request $request)
     {
-        return view('custom_apps.GKB_Bodemkwaliteitskaart.index');
+        return view('custom_apps.GKB_Bodemkwaliteitskaart.index', [
+            'credential' => AgolAppTokenService::bodemExperience()->credential($request->getSchemeAndHttpHost()),
+        ]);
+    }
+
+    /**
+     * Fresh ArcGIS credential for the open Bodemkwaliteitskaart page, so the token can be renewed before it expires.
+     */
+    public function GKB_BodemkwaliteitskaartToken(Request $request)
+    {
+        $credential = AgolAppTokenService::bodemExperience()->credential($request->getSchemeAndHttpHost());
+
+        return $credential
+            ? response()->json($credential)->header('Cache-Control', 'no-store')
+            : response()->json(['message' => 'Aanmelden bij ArcGIS Online is mislukt.'], 503);
     }
 
 
