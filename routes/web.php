@@ -157,6 +157,7 @@ Route::middleware(['track.visit', 'azure.required'])->group(function () {
 
     Route::get('/FmeRunDynamicURL', [App\Http\Controllers\FmeAppRunningCustomWorkspace::class, 'index']);
     Route::get('/LegplanKunstgras', [App\Http\Controllers\CustomAppsController::class, 'ShowLegplan_kunstgras']);
+    Route::get('/GKB-Bodemkwaliteitskaart', [App\Http\Controllers\CustomAppsController::class, 'ShowGKB_Bodemkwaliteitskaart']);
     
 });
 Route::get('/DCMR-Kaart', [App\Http\Controllers\CustomAppsController::class, 'ShowDCMR_kaart']);

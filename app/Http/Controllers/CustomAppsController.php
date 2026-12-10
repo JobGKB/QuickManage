@@ -190,5 +190,10 @@ class CustomAppsController extends Controller
         ]);
     }
 
+    public function ShowGKB_Bodemkwaliteitskaart()
+    {
+        return view('custom_apps.GKB_Bodemkwaliteitskaart.index');
+    }
+
 
 }
