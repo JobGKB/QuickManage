@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GKB - Bodemkwaliteitskaart</title>
+  <link rel="icon" type="image/x-icon" href="{{ asset('storage/fav-cm.png') }}">
   <style>
     html, body {
       margin: 0;
