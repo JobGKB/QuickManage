@@ -98,7 +98,7 @@ FME     ──► routes/api.php ───────────────�
 |---|---|
 | none | `/`, `/ping`, `/up`, `Auth::routes()` (login, password reset, e-mail verification; registration disabled), `/auth/azure/*`, `/arcgis/loginAGOL`, `/oauth-callback`, `/DCMR-Kaart`, `/api/profielplaatjes/*` |
 | `auth` | `/dashboard*`, `/manage/*` back office (apps, custom apps, App Gallery categories, folders, templates, profile, analytics, accounts, settings, documentation CMS), `/manage/fme/*` FME browser, `/docs` |
-| `track.visit` + `azure.required` | `/app-gallery/*`, `/apps/view/{unique}`, `/apps/{unique}/fme/*`, `/visit-heartbeat`, `/manage/quickdataviewer`, `/api/quickdataviewer/*`, `/PBA-FMUTA6-VerwerkWeekIndexatie`, `/Ontvangstloket-IW`, `/exporteerquicksqan`, `/FmeRunDynamicURL`, `/LegplanKunstgras` |
+| `track.visit` + `azure.required` | `/app-gallery/*`, `/apps/view/{unique}`, `/apps/{unique}/fme/*`, `/visit-heartbeat`, `/manage/quickdataviewer`, `/api/quickdataviewer/*`, `/PBA-FMUTA6-VerwerkWeekIndexatie`, `/Ontvangstloket-IW`, `/exporteerquicksqan`, `/FmeRunDynamicURL`, `/LegplanKunstgras`, `/GKB-Bodemkwaliteitskaart` |
 | `azure.required` | Feature proxy APIs (`/PBA-FMUTA6-VerwerkWeekIndexatie/api/*`, `/Ontvangstloket-IW/api/*`, `/FmeRunDynamicURL/api/*`), Legplan static files, artifact apps `/<slug>/*` from [config/artifact_apps.php](../config/artifact_apps.php) |
 | `auth` + `arcgis.required` | `/gisportaal*`, `POST /gisportaal/assistant` (+ `throttle:10,1`), `/testAI`, `POST /logoutAGOL` |
 | `auth` + `throttle:10,1` | `POST /ai/nl2where`, `GET /ai/nl2where-stream` |

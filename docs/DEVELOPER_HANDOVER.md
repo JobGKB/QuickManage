@@ -294,6 +294,7 @@ Run `php artisan route:list --except-vendor` for the authoritative list. Summary
 | `/PBA-FMUTA6-VerwerkWeekIndexatie` | [PBA_IWController](../app/Http/Controllers/PBA_IWController.php) |
 | `/Ontvangstloket-IW` | [Ontvangstloket_IWController](../app/Http/Controllers/Ontvangstloket_IWController.php) |
 | `/FmeRunDynamicURL?repo=…&workspace=…` | [FmeAppRunningCustomWorkspace](../app/Http/Controllers/FmeAppRunningCustomWorkspace.php) — runs any workspace from a URL |
+| `/GKB-Bodemkwaliteitskaart` | [CustomAppsController](../app/Http/Controllers/CustomAppsController.php) — Experience Builder export (iframe), signed in to ArcGIS Online server-side with the `AGOL_BODEM_EXPERIENCE_*` app account |
 | `/visit-heartbeat` | Analytics heartbeat (204, the middleware does the work) |
 
 > The QuickDataViewer path starts with `/manage/` and its API with `/api/`, but both are **web** routes
@@ -383,8 +384,9 @@ Routes use the numeric `id`. There is **no delete** action.
 ### 8.6 Analytics (live usage)
 
 - [public/js/visitor-heartbeat.js](../public/js/visitor-heartbeat.js) is included on end-user layouts/pages
-  (gallery, app runner, QDV, PBA, Ontvangstloket). Every 5 s while the user is active (no activity for 25 s
-  or hidden tab → stops) it calls `GET /visit-heartbeat?page_url=…`.
+  (gallery, app runner, QDV, PBA, Ontvangstloket, Legplan Kunstgras, Bodemkwaliteitskaart). Every 5 s while the user is
+  active (no activity for 25 s or hidden tab → stops) it calls `GET /visit-heartbeat?page_url=…`. Activity inside
+  same-origin iframes counts too (pages that are a full-screen embedded app).
 - [TrackPageVisit](../app/Http/Middleware/TrackPageVisit.php) upserts one row per `visitor_id` cookie in
   `user_analytics` (`page_url`, `last_seen_at`, `active`, `visitorName` from QuickManage user or SSO session).
   Failures are logged and never break the page.
@@ -596,7 +598,8 @@ More: [frontend.md](frontend.md).
 1. Controller in `app/Http/Controllers/`, view in `resources/views/<tool>/index.blade.php`.
 2. Route inside the `['track.visit', 'azure.required']` group in [routes/web.php](../routes/web.php).
 3. JS in `public/js/<tool>/`, SCSS in `resources/sass/custom_apps/<tool>.scss` + register in `webpack.mix.js`.
-4. Include `<script src="/js/visitor-heartbeat.js"></script>` for analytics.
+4. Include `<script src="/js/visitor-heartbeat.js"></script>` for analytics, and add the route path to
+   `AnalyticReport::TRACKED_PAGES` so page views appear in the analytics report.
 5. Any external call with credentials → server-side proxy endpoint.
 6. Make it reachable for SSO users by adding it as a **Custom App** (URL = the route) in a gallery category.
 

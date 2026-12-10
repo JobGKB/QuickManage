@@ -17,6 +17,7 @@ class AnalyticReport extends Model
         'Ontvangstloket-IW'               => 'Ontvangstloket IW',
         'FmeRunDynamicURL'                => 'FME Run Dynamic URL',
         'LegplanKunstgras'                => 'Legplan Kunstgras',
+        'GKB-Bodemkwaliteitskaart'        => 'GKB - Bodemkwaliteitskaart',
     ];
 
     protected $fillable = [

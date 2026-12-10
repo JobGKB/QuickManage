@@ -49,9 +49,32 @@
     sendHeartbeat(false);
   }
 
-  ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'pointerdown'].forEach(function (eventName) {
-    window.addEventListener(eventName, onActivity, { passive: true });
-  });
+  var ACTIVITY_EVENTS = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'pointerdown'];
+
+  function listenForActivity(target) {
+    ACTIVITY_EVENTS.forEach(function (eventName) {
+      target.addEventListener(eventName, onActivity, { passive: true });
+    });
+  }
+
+  listenForActivity(window);
+
+  // Events inside an iframe don't reach this window, so also listen in same-origin iframes
+  // (e.g. pages that are a full-screen embedded app). Re-attached on every load of the frame.
+  function watchFrame(frame) {
+    function attach() {
+      try {
+        listenForActivity(frame.contentWindow);
+      } catch (e) {
+        // Cross-origin frame: its events can't be observed.
+      }
+    }
+
+    frame.addEventListener('load', attach);
+    attach();
+  }
+
+  Array.prototype.forEach.call(document.getElementsByTagName('iframe'), watchFrame);
 
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible') {

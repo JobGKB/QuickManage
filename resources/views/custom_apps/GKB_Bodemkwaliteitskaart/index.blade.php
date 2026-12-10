@@ -87,5 +87,6 @@
       frame.src = appUrl + '?arcgis-auth-origin=' + encodeURIComponent(window.location.origin);
     })();
   </script>
+  <script src="/js/visitor-heartbeat.js"></script>
 </body>
 </html>
