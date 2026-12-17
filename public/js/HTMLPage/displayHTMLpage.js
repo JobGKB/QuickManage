@@ -254,7 +254,7 @@ async function ensureRunOk(response) {
 
                         if(param.required !== false){
                             input = document.createElement('input');
-                            input.type = 'datetime-local';
+                            input.type = 'date';
                             input.name = param.name;
                             input.id = param.name;
                             input.value = normalizedDefault;
@@ -267,7 +267,7 @@ async function ensureRunOk(response) {
                             
                         else if(param.required == false){
                             input = document.createElement('input');
-                            input.type = 'datetime-local';
+                            input.type = 'date';
                             input.name = param.name;
                             input.id = param.name;
                             input.className = 'input-form-datetime';
