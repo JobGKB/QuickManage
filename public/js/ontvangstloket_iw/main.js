@@ -7,6 +7,37 @@ const inputSelectionFile = document.getElementById("excelFile_req");
 // Holds the latest response payload so other handlers (e.g. Verzenden) can use it
 let currentResponseData = null;
 
+const ALLOWED_SOURCE_EXTENSIONS = ['csv', 'xlsx'];
+const DEFAULT_FILE_LABEL = 'Selecteer hier uw bestand';
+
+function isAllowedSourceFile(file) {
+    if (!file) return false;
+    const ext = file.name.split('.').pop().toLowerCase();
+    return file.name.includes('.') && ALLOWED_SOURCE_EXTENSIONS.includes(ext);
+}
+
+// The "accept" filter can be bypassed via "All files", so reject other types here.
+function handleSourceFileChange(input) {
+    const file = input.files[0];
+    const label = document.getElementById('excelFile_label');
+    const fileLabel = document.getElementById('fileLabel');
+    const nameInput = document.getElementById('sourceFileName');
+
+    if (file && !isAllowedSourceFile(file)) {
+        input.value = '';
+        label.textContent = 'Alleen .csv of .xlsx bestanden zijn toegestaan';
+        label.classList.add('outline_red2');
+        fileLabel.classList.add('c_red');
+        nameInput.value = '';
+        return;
+    }
+
+    label.textContent = file ? file.name : DEFAULT_FILE_LABEL;
+    label.classList.remove('outline_red2');
+    fileLabel.classList.remove('c_red');
+    nameInput.value = file ? file.name : '';
+}
+
 
 function handleFormSubmit(event) {
     event.preventDefault();
@@ -25,7 +56,7 @@ function handleFormSubmit(event) {
     isValid = false;
     }
     
-    if(inputFile.length > 0){
+    if(inputFile.length > 0 && isAllowedSourceFile(selectedFile)){
     document.getElementById('excelFile_label').classList.remove('outline_red2');
     document.getElementById('fileLabel').classList.remove('c_red');
 
@@ -166,22 +197,67 @@ function escapeHtml(value) {
         .replace(/'/g, '&#39;');
 }
 
-// Extract the "werkorder" option list from the response.
-function getWerkorderValues(defs) {
+// Extract an option list (e.g. "werkorder") from the response by name.
+function getListValues(defs, name) {
     const lists = (defs && defs.lists) || [];
-    const werkorderList = lists.find(l => l.name === 'werkorder') || { values: [] };
-    return werkorderList.values || [];
+    const list = lists.find(l => l.name === name) || { values: [] };
+    return list.values || [];
 }
 
-// Build a searchable Projectcode combobox: a text input plus a filtered dropdown.
-function buildWerkorderSearchHTML() {
+// Build a searchable combobox: a text input plus a filtered dropdown.
+// .field-display is the visible input, .field-value holds the selected value.
+function buildWerkorderSearchHTML(placeholder) {
     return (
         '<div class="werkorder-search">' +
-            '<input type="text" class="input-form werkorder-input" placeholder="zoek projectcode" autocomplete="off">' +
-            '<input type="hidden" class="werkorder-value">' +
+            '<input type="text" class="input-form werkorder-input field-display" placeholder="' + escapeHtml(placeholder || 'zoek werkorder') + '" autocomplete="off">' +
+            '<input type="hidden" class="werkorder-value field-value">' +
             '<ul class="werkorder-list"></ul>' +
         '</div>'
     );
+}
+
+// Fill a table cell with the input matching the field "type".
+// Select fields use the response list with the same name (e.g. "werkorder").
+function buildFieldCell(td, field, defs) {
+    const type = String(field.type || 'text').toLowerCase();
+    const defaultValue = field.default == null ? '' : String(field.default);
+
+    if (type === 'select') {
+        const values = getListValues(defs, field.name);
+        td.innerHTML = buildWerkorderSearchHTML(field.placeholder);
+        setupWerkorderSearch(td, values);
+
+        if (defaultValue !== '' && values.some(v => String(v.value) === defaultValue)) {
+            td.querySelector('.field-display').value = defaultValue;
+            td.querySelector('.field-value').value = defaultValue;
+        }
+        return;
+    }
+
+    const input = document.createElement('input');
+    input.type = type === 'number' ? 'number' : 'text';
+    input.className = 'input-form field-display field-value';
+    input.value = defaultValue;
+    if (field.placeholder) input.placeholder = field.placeholder;
+    if (type === 'number') input.step = 'any';
+    input.addEventListener('input', () => {
+        if (isFieldValueValid(field, input.value)) {
+            input.classList.remove('outline_red2');
+        }
+    });
+    td.appendChild(input);
+}
+
+// Required fields must be filled in; required numbers must be > 0.
+function isFieldValueValid(field, raw) {
+    const value = String(raw == null ? '' : raw).trim();
+    if (!field.required) return true;
+    if (value === '') return false;
+    if (String(field.type).toLowerCase() === 'number') {
+        const num = parseFloat(value);
+        return !isNaN(num) && num > 0;
+    }
+    return true;
 }
 
 // Wire prefix-filtering and selection for one Projectcode combobox.
@@ -254,7 +330,9 @@ async function submitToWorkspace(target, payload) {
         body: JSON.stringify({ init_json: JSON.stringify(payload) })
     });
     if (!response.ok) {
-        throw new Error(`Verzenden naar workspace mislukt. Status: ${response.status}`);
+        let detail = '';
+        try { detail = (await response.json()).message || ''; } catch (e) { /* non-JSON error body */ }
+        throw new Error(`Verzenden naar workspace mislukt. Status: ${response.status}${detail ? ' - ' + detail : ''}`);
     }
 
     const text = await response.text();
@@ -335,17 +413,27 @@ function handleSubmitResult(result) {
             // Keep response data available for the Verzenden submission
             currentResponseData = responseData;
 
+            // Columns: Id + Info from groups, then one column per unique field name (label = header)
+            const columns = [];
+            responseDataFields.forEach(field => {
+                if (field && field.name && !columns.some(c => c.name === field.name)) {
+                    columns.push(field);
+                }
+            });
+
+            const tableHead = document.getElementById('responseTableHead');
+            tableHead.innerHTML = '<th class="th">Id</th><th class="th">Info</th>';
+            columns.forEach(column => {
+                const th = document.createElement('th');
+                th.className = 'th';
+                th.textContent = (column.label || column.name) + (column.required ? '*' : '');
+                if (column.hint) th.title = column.hint;
+                tableHead.appendChild(th);
+            });
+
             // Build table rows from groups (sorted by order, order itself is skipped)
             const tableBody = document.getElementById('responseTableBody');
             tableBody.innerHTML = '';
-
-             
-
-            const tariefInputHTML = '<input type="number" class="input-form" value="0">';
-
-            // Projectcode column = searchable combobox built from the response "werkorder" list
-            const werkorderValues = getWerkorderValues(responseData);
-            const werkorderSearchHTML = buildWerkorderSearchHTML();
 
             const sortedGroups = [...responseDataGroups].sort((a, b) => (a.order || 0) - (b.order || 0));
 
@@ -362,33 +450,33 @@ function handleSubmitResult(result) {
                 tdLabel.style.whiteSpace = 'pre-line';
                 tdLabel.textContent = String(group.label || '').replace(/\\n/g, '\n');
 
-                const tdProjectcode = document.createElement('td');
-                tdProjectcode.innerHTML = werkorderSearchHTML;
-
-                const tdTarief = document.createElement('td');
-                tdTarief.innerHTML = tariefInputHTML;
-
                 tr.appendChild(tdId);
                 tr.appendChild(tdLabel);
-                tr.appendChild(tdProjectcode);
-                tr.appendChild(tdTarief);
-
                 tableBody.appendChild(tr);
 
-                // Wire the searchable projectcode dropdown for this row
-                setupWerkorderSearch(tdProjectcode, werkorderValues);
+                columns.forEach(column => {
+                    const td = document.createElement('td');
+                    tr.appendChild(td);
 
-                const tariefEl = tdTarief.querySelector('input[type="number"]');
-                if (tariefEl) {
-                    tariefEl.addEventListener('input', () => {
-                        const num = parseFloat(tariefEl.value);
-                        if (tariefEl.value !== '' && !isNaN(num) && num > 0) {
-                            tariefEl.classList.remove('outline_red2');
-                        }
-                    });
-                }
+                    // A field belongs to a group via field.group; fields without a group apply to all rows
+                    const field = responseDataFields.find(f =>
+                        f.name === column.name && (f.group == null || f.group === '' || String(f.group) === String(group.id))
+                    );
+                    if (!field) return;
+
+                    td.dataset.field = field.name;
+                    buildFieldCell(td, field, responseData);
+                });
             });
  
+    }
+
+    // Find the field definition for a table cell (group-specific first, then group-less).
+    function findFieldForCell(defs, groupId, name) {
+        const fields = (defs && defs.fields) || [];
+        return fields.find(f => f.name === name && String(f.group) === String(groupId))
+            || fields.find(f => f.name === name && (f.group == null || f.group === ''))
+            || { name: name };
     }
 
     async function sendResASInput(event) {
@@ -396,57 +484,37 @@ function handleSubmitResult(result) {
 
             const defs = currentResponseData || {};
 
-            // Validate inputs first: projectcode must be selected, tarief must be > 0
+            // Validate and collect every field cell per group for the second workspace
             let isValid = true;
+            const values = [];
             const rows = document.querySelectorAll('#responseTableBody tr');
             rows.forEach(row => {
-                const werkorderInput = row.querySelector('.werkorder-input');
-                const werkorderValue = row.querySelector('.werkorder-value');
-                const numberInput = row.querySelector('input[type="number"]');
+                const groupId = row.dataset.group;
 
-                if (werkorderInput && werkorderValue) {
-                    if (!werkorderValue.value) {
-                        werkorderInput.classList.add('outline_red2');
-                        isValid = false;
-                    } else {
-                        werkorderInput.classList.remove('outline_red2');
-                    }
-                }
+                row.querySelectorAll('td[data-field]').forEach(td => {
+                    const field = findFieldForCell(defs, groupId, td.dataset.field);
+                    const valueEl = td.querySelector('.field-value');
+                    const displayEl = td.querySelector('.field-display');
+                    const value = valueEl ? valueEl.value : '';
 
-                if (numberInput) {
-                    const raw = numberInput.value;
-                    const num = parseFloat(raw);
-                    if (raw === '' || raw === null || isNaN(num) || num <= 0) {
-                        numberInput.classList.add('outline_red2');
-                        isValid = false;
+                    if (isFieldValueValid(field, value)) {
+                        if (displayEl) displayEl.classList.remove('outline_red2');
                     } else {
-                        numberInput.classList.remove('outline_red2');
+                        if (displayEl) displayEl.classList.add('outline_red2');
+                        isValid = false;
                     }
-                }
+
+                    values.push({
+                        group: groupId,
+                        name: field.name,
+                        value: value
+                    });
+                });
             });
 
             if (!isValid) {
                 return;
             }
-
-            // Collect werkorder + tarief per group for the second workspace
-            const values = [];
-            rows.forEach(row => {
-                const groupId = row.dataset.group;
-                const werkorderValue = row.querySelector('.werkorder-value');
-                const numberInput = row.querySelector('input[type="number"]');
-
-                values.push({
-                    group: groupId,
-                    name: 'werkorder',
-                    value: werkorderValue ? werkorderValue.value : ''
-                });
-                values.push({
-                    group: groupId,
-                    name: 'tarief',
-                    value: numberInput ? numberInput.value : ''
-                });
-            });
 
             // INIT_JSON payload expected by the second FME workspace
             const payload = {

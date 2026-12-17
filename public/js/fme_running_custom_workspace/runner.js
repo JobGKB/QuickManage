@@ -179,7 +179,7 @@
             await handlers[service](response);
         } catch (error) {
             console.error(error);
-            showError('Error... Workspace kan niet worden uitgevoerd!');
+            showError('Error... Workspace kan niet worden uitgevoerd! ' + error.message);
         }
     }
  

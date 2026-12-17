@@ -54,7 +54,7 @@
                 {
                     "value": "Slufter",
 					"name": "Slufter (Port of Rotterdam)",
-                    "sourceFileFilter": "*.xlsx"
+                    "sourceFileFilter": "*.csv;*.xlsx"
                 },
                 {
                     "value": "Grondbank_GMG",
@@ -64,7 +64,7 @@
                 {
                     "value": "Slufter-LZP",
 					"name": "Slufter-LZP (Port of Rotterdam)",
-                    "sourceFileFilter": "*.xlsx"
+                    "sourceFileFilter": "*.csv;*.xlsx"
                 }
             ]
         }

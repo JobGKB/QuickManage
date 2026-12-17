@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Ontvangstloket IW: upload a supplier file to FME, run the first workspace,
@@ -77,11 +78,16 @@ class Ontvangstloket_IWController extends Controller
         );
 
         // Remember where FME says the form must be submitted, so step 3 doesn't trust the client.
-        $next = $response->successful() ? $response->json('submitTarget') : null;
+        $next = $response->successful() ? ($this->decodeJson($response->body())['submitTarget'] ?? null) : null;
         if (is_array($next) && ! empty($next['repository']) && ! empty($next['workspace'])) {
             $request->session()->put('ontvangstloket.submit_target', [
                 'repository' => (string) $next['repository'],
                 'workspace'  => (string) $next['workspace'],
+            ]);
+        } elseif ($response->successful()) {
+            Log::warning('Ontvangstloket: geen geldig submitTarget in FME response.', [
+                'json_error' => json_last_error_msg(),
+                'body_start' => substr($response->body(), 0, 200),
             ]);
         }
 
@@ -112,6 +118,18 @@ class Ontvangstloket_IWController extends Controller
         );
 
         return $this->forward($response);
+    }
+
+    /**
+     * FME may return JSON with a UTF-8 BOM or non-UTF-8 characters (e.g. "€"),
+     * which plain json_decode rejects while the browser accepts it.
+     */
+    private function decodeJson(string $body): array
+    {
+        $body = preg_replace('/^\xEF\xBB\xBF/', '', $body);
+        $data = json_decode($body, true, 512, JSON_INVALID_UTF8_SUBSTITUTE);
+
+        return is_array($data) ? $data : [];
     }
 
     private function settings(): array
